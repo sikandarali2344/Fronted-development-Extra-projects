@@ -1,0 +1,255 @@
+<?php include "db.php"; ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quest University - Fee Transaction Portal</title>
+
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #00416A, #E4E5E6);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    h1, h2, h3 { text-align: center; }
+
+    .screen {
+      display: none;
+      width: 90%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      animation: fadeIn 0.5s ease;
+    }
+    .active { display: block; }
+    .orrr{ text-align: center; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+    input { width:100%; padding:12px; margin:8px 0; border:1px solid #ccc; border-radius:8px; font-size:15px; }
+    button {
+      width:100%; padding:12px; background:#00416A; color:white; border:none; border-radius:8px;
+      font-size:16px; cursor:pointer; transition:0.3s;
+    }
+    button:hover { background:#007bff; }
+    a { display:block; text-align:center; color:#00416A; text-decoration:none; margin-top:10px; font-weight:600; }
+    a:hover { text-decoration:underline; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .box {
+      background: #e9f1fa;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .box:hover { background: #00416A; color: white; transform: translateY(-5px); }
+
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .back, .logout {
+      background:#ff4d4d; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; width:90px;
+    }
+    .back:hover, .logout:hover { background:#d93636; }
+
+    footer { margin-top:20px; text-align:center; font-size:13px; color:#eee; }
+    .fee-details { background:#f9f9f9; padding:20px; border-radius:10px; box-shadow:0 5px 10px rgba(0,0,0,0.1); }
+    .upload-area { background:#e9f1fa; border:2px dashed #00416A; padding:20px; border-radius:10px; text-align:center; }
+  </style>
+</head>
+<body>
+
+  <div class="screen active" id="login-screen">
+    <div class="logo">
+      <!-- keep your logo path -->
+      <img src="logo - Shortcut.lnk" alt="Quest Logo" style="width:80px; display:block; margin:0 auto;">
+      <h1>QUEST University Nawabshah</h1>
+    </div>
+    <h2>🎓 Student Login</h2>
+    <input type="text" id="studentId" placeholder="Enter Student ID">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+    <a href="#" onclick="showScreen('forgot-screen')">Forgot Password?</a>
+    <h5 class="orrr"> OR</h5>
+    <a href="#" onclick="showScreen('register-screen')">Create New Account</a>
+  </div>
+
+  <div class="screen" id="register-screen">
+    <h2>📝 Create New Account</h2>
+    <input type="text" placeholder="Full Name">
+    <input type="text" placeholder="Student ID">
+    <input type="email" placeholder="Email">
+    <input type="password" placeholder="Password">
+    <button onclick="showScreen('login-screen')">Register</button>
+    <a href="#" onclick="showScreen('login-screen')">Already have an account? Login</a>
+  </div>
+
+  <div class="screen" id="forgot-screen">
+    <h2>🔑 Forgot Password</h2>
+    <input type="email" placeholder="Enter your registered email">
+    <button onclick="alert('Reset link sent to your email!')">Send Reset Link</button>
+    <a href="#" onclick="showScreen('login-screen')">Back to Login</a>
+  </div>
+
+  <div class="screen" id="dashboard">
+    <div class="topbar">
+      <h2>Welcome, Student</h2>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+    <div class="grid">
+      <div class="box" onclick="openYear('First Year')">1️⃣ First Year</div>
+      <div class="box" onclick="openYear('Second Year')">2️⃣ Second Year</div>
+      <div class="box" onclick="openYear('Third Year')">3️⃣ Third Year</div>
+      <div class="box" onclick="openYear('Fourth Year')">4️⃣ Fourth Year</div>
+    </div>
+  </div>
+
+  <div class="screen" id="year-screen">
+    <div class="topbar">
+      <button class="back" onclick="goBack('dashboard')">← Back</button>
+      <h2 id="year-title"></h2>
+    </div>
+    <div class="grid">
+      <div class="box" onclick="openSemester('First Semester')">📘 First Semester</div>
+      <div class="box" onclick="openSemester('Second Semester')">📘 Second Semester</div>
+    </div>
+  </div>
+
+  <div class="screen" id="department-screen">
+    <div class="topbar">
+      <button class="back" onclick="goBack('year-screen')">← Back</button>
+      <h2 id="semester-title"></h2>
+    </div>
+    <div class="grid" id="dept-list">
+      <div class="box" onclick="openDepartment('Computer Science')">💻 Computer Science</div>
+      <div class="box" onclick="openDepartment('Software Engineering')"> 🌐 Software Engineering</div>
+      <div class="box" onclick="openDepartment(' Information Technology')">🌐 Information Tech</div>
+      <div class="box" onclick="openDepartment('Civil Engineering')">🌐 civil Engg</div>
+      <div class="box" onclick="openDepartment('Electrical Engineering')">🌐Electrical Engineering</div>
+      <div class="box" onclick="openDepartment('Computer System')">🌐 computer System</div>
+      <div class="box" onclick="openDepartment('Mathamatics')">🌐 Mathamatic</div>
+      <div class="box" onclick="openDepartment('Chemistry')">🌐 Chemistry</div>
+      <div class="box" onclick="openDepartment('Physics')">🌐Physics</div>
+      <div class="box" onclick="openDepartment('Cyber sequrity')">🌐cyber sequrity</div>
+      <div class="box" onclick="openDepartment('Datas cience')">🌐Data Science</div>
+      <div class="box" onclick="openDepartment('Artifial Intelligence')">🌐 Artifial Intelligence</div>
+    </div>
+  </div>
+
+  <!-- ================= FEE SCREEN ================= -->
+  <div class="screen" id="fee-screen">
+    <div class="topbar">
+      <button class="back" onclick="goBack('department-screen')">← Back</button>
+      <h2 id="dept-title"></h2>
+    </div>
+    <div>
+      <h3>💳 Select Fee Type</h3>
+      <div class="grid">
+        <div class="box" onclick="selectFeeType('Admission Fee')">🏫 Admission Fee</div>
+        <div class="box" onclick="selectFeeType('Examination Fee')">📝 Examination Fee</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSFER / CHALLAN SCREEN -->
+  <div class="screen" id="transfer-screen">
+    <div class="topbar">
+      <button class="back" onclick="goBack('fee-screen')">← Back</button>
+      <!-- give the heading an id so we can change it dynamically -->
+      <h2 id="fee-type-title">Online Fee Transfer</h2>
+    </div>
+    <div class="fee-details">
+      <label>Challan Number:</label>
+      <input type="text" id="chalanNo" placeholder="Enter Challan Number">
+      <label>Upload Challan Picture:</label>
+      <div class="upload-area">
+        <input type="file" id="chalanPic" accept="image/*">
+      </div>
+      <button onclick="submitChalan()">Submit</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Quest University Nawabshah | Developed by <b>Sikandar Ali </b></p>
+  </footer>
+ <script>
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function login() {
+      const id = document.getElementById('studentId').value;
+      const pass = document.getElementById('password').value;
+      if (id && pass) {
+        showScreen('dashboard');
+      } else {
+        alert('Please enter Student ID and Password');
+      }
+    }
+
+    function logout() {
+      showScreen('login-screen');
+    }
+
+    function openYear(year) {
+      document.getElementById('year-title').innerText = year;
+      showScreen('year-screen');
+    }
+
+    function openSemester(sem) {
+      document.getElementById('semester-title').innerText = sem;
+      showScreen('department-screen');
+    }
+
+    function openDepartment(dept) {
+      document.getElementById('dept-title').innerText = dept;
+      showScreen('fee-screen');
+    }
+
+    function goBack(screen) {
+      showScreen(screen);
+    }
+
+    // ========== FIX: selectFeeType function ==========
+    // This function sets the selected fee type text and opens the challan form screen.
+    function selectFeeType(type) {
+      document.getElementById('fee-type-title').innerText = type + " - Upload Challan";
+      // Optionally, you can show a praise/message for admission fee:
+      if (type === 'Admission Fee') {
+        // small praise message (non-blocking)
+        setTimeout(()=> alert('Thank you — Admission challan selected. Please upload the challan.'), 100);
+      }
+      showScreen('transfer-screen');
+    }
+
+    function submitChalan() {
+      const chNo = document.getElementById('chalanNo').value.trim();
+      const pic = document.getElementById('chalanPic').files[0];
+      if (!chNo || !pic) {
+        alert('Please fill all fields and upload challan picture!');
+      } else {
+        alert('Challan submitted successfully! ✅');
+        // clear inputs (optional)
+        document.getElementById('chalanNo').value = '';
+        document.getElementById('chalanPic').value = '';
+        showScreen('dashboard');
+      }
+    }
+  </script>
+</body>
+</html>
